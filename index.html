@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЭкоРека.BY — Оценка малых рек Беларуси</title>
+<style>
+  :root {
+    --bg: #eef5f3;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #cbd5e1;
+    --accent: #0f766e;
+    --accent-soft: #e6f4f1;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --good: #0d9488;
+    --good-soft: #ccfbf1;
+    --mid: #c2410c;
+    --mid-soft: #ffedd5;
+    --bad: #b91c1c;
+    --bad-soft: #fee2e2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    padding: 22px 18px;
+  }
+  .wrap { max-width: 1160px; margin: 0 auto; }
+
+  .top {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--accent);
+    border-radius: 12px;
+    padding: 18px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  .kicker {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .desc {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.38fr 0.96fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 8px;
+    border-bottom: 1.5px solid #e2e8f0;
+  }
+  .card-title { font-size: 15.5px; font-weight: 700; color: var(--ink); }
+  .card-sub { font-size: 12px; color: var(--muted); }
+  .block-pill {
+    font-size: 14px;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: 8px;
+    border: 1px solid currentColor;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1.55fr 1.25fr 60px;
+    gap: 12px;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px dashed #e2e8f0;
+  }
+  .row:last-child { border-bottom: none; }
+  .pname { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .phint { font-size: 11.5px; color: var(--muted); display: block; }
+
+  .ctrl { display: flex; align-items: center; gap: 8px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  input[type="number"] {
+    width: 72px;
+    padding: 5px 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: right;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .pscore {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sticky { position: sticky; top: 18px; }
+  .lbl {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .river-input {
+    width: 100%;
+    padding: 9px 12px;
+    margin-top: 5px;
+    margin-bottom: 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 13px;
+    background: #f8fafc;
+  }
+  .kpi-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+  .kpi-num { font-size: 30px; font-weight: 800; margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .kpi-badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .notice {
+    padding: 10px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  .notice.alert {
+    border-left-color: var(--bad);
+    background: var(--bad-soft);
+    color: #7f1d1d;
+  }
+
+  .bar-item { margin-bottom: 11px; }
+  .bar-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .bar-track { height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; transition: width 0.2s ease, background-color 0.2s ease; }
+
+  .recs {
+    border-top: 1.5px solid #e2e8f0;
+    padding-top: 12px;
+    margin-top: 14px;
+    font-size: 13px;
+  }
+  .recs ul { padding-left: 18px; margin-top: 6px; }
+  .recs li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <span class="kicker">100 идей для Беларуси • ЭкоРека.BY</span>
+      <h1>Оценка экологического состояния малых рек</h1>
+      <div class="desc">Модель по 12 показателям в 4 блоках: интегральный и ограничивающий индексы</div>
+    </div>
+    <div class="actions">
+      <button class="btn active" onclick="setPreset('uza', this)">Река Уза (2,94 / 1,80)</button>
+      <button class="btn" onclick="setPreset('clean', this)">Фоновый эталон</button>
+      <button class="btn" onclick="setPreset('mask', this)">Эффект маскировки</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div id="blocks"></div>
+
+    <div class="sticky">
+      <div class="card">
+        <span class="lbl">Водный объект</span>
+        <input type="text" id="rname" class="river-input" value="Река Уза (Гомельская область)">
+
+        <div class="kpi-grid">
+          <div class="kpi" id="box-iek">
+            <div class="kpi-title">Интегральный (Iэк)</div>
+            <div class="kpi-num" id="v-iek">2.94</div>
+            <span class="kpi-badge" id="t-iek">III класс • Удовлетв.</span>
+          </div>
+          <div class="kpi" id="box-iogr">
+            <div class="kpi-title">Ограничивающий (Iогр)</div>
+            <div class="kpi-num" id="v-iogr">1.80</div>
+            <span class="kpi-badge" id="t-iogr">IV класс • Плохое</span>
+          </div>
+        </div>
+
+        <div id="notice" class="notice"></div>
+
+        <div class="lbl" style="margin-bottom: 10px;">Профиль блоков (шкала 1,00–5,00)</div>
+        <div id="bars"></div>
+
+        <div class="recs">
+          <div class="lbl" style="margin-bottom: 4px;">Рекомендации по итогам оценки</div>
+          <ul id="recs"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const BLOCKS = [
+  {
+    id: 'B1', title: 'Блок 1. Гидрохимический', w: 0.40,
+    p: [
+      { id: 'x1', name: 'Водородный показатель (pH)', u: 'ед. pH', w: 0.10, t: 'opt', L: 5.5, a: 6.5, b: 8.0, U: 9.0, min: 5.0, max: 9.5, step: 0.1, v: 7.3, h: 'Оптимум 6,5–8,0' },
+      { id: 'x2', name: 'Растворённый кислород', u: 'мг/дм³', w: 0.25, t: 'inc', L: 3.0, U: 8.0, min: 1.0, max: 10.0, step: 0.1, v: 5.6, h: 'Норма ≥ 6,0 мг/дм³' },
+      { id: 'x3', name: 'БПК₅', u: 'мг О₂/дм³', w: 0.20, t: 'dec', L: 2.0, U: 10.0, min: 1.0, max: 12.0, step: 0.1, v: 5.8, h: 'Норма ≤ 6,0 мг О₂/дм³' },
+      { id: 'x4', name: 'Аммоний-ион (NH₄⁺)', u: 'мг/дм³', w: 0.20, t: 'dec', L: 0.10, U: 1.20, min: 0.05, max: 1.5, step: 0.005, v: 0.665, h: 'Норма ≤ 0,39 мг/дм³' },
+      { id: 'x5', name: 'Нитрит-ион (NO₂⁻)', u: 'мг/дм³', w: 0.10, t: 'dec', L: 0.02, U: 0.20, min: 0.01, max: 0.25, step: 0.005, v: 0.090, h: 'Норма ≤ 0,08 мг/дм³' },
+      { id: 'x6', name: 'Фосфат-ион (PO₄³⁻)', u: 'мг/дм³', w: 0.15, t: 'dec', L: 0.02, U: 0.25, min: 0.01, max: 0.30, step: 0.002, v: 0.116, h: 'Норма ≤ 0,066 мг/дм³' }
+    ]
+  },
+  {
+    id: 'B2', title: 'Блок 2. Антропогенная нагрузка', w: 0.25,
+    p: [
+      { id: 'x7', name: 'Удельная нагрузка сточных вод', u: 'тыс. м³/км²·год', w: 0.50, t: 'dec', L: 5.0, U: 60.0, min: 0, max: 70, step: 0.5, v: 52.8, h: 'Фон ≤ 5; крит. ≥ 60' },
+      { id: 'x8', name: 'Освоенность водосбора', u: '%', w: 0.50, t: 'dec', L: 20.0, U: 80.0, min: 0, max: 100, step: 1, v: 64.0, h: 'Фон ≤ 20%; крит. ≥ 80%' }
+    ]
+  },
+  {
+    id: 'B3', title: 'Блок 3. Гидрологический и русловой', w: 0.20,
+    p: [
+      { id: 'x9', name: 'Доля естественного русла', u: '%', w: 0.55, t: 'inc', L: 30.0, U: 90.0, min: 0, max: 100, step: 1, v: 62.0, h: 'Эталон ≥ 90%; крит. ≤ 30%' },
+      { id: 'x10', name: 'Стабильность меженного стока', u: '%', w: 0.45, t: 'inc', L: 40.0, U: 95.0, min: 10, max: 100, step: 1, v: 75.0, h: 'Эталон ≥ 95%; крит. ≤ 40%' }
+    ]
+  },
+  {
+    id: 'B4', title: 'Блок 4. Прибрежно-ландшафтный', w: 0.15,
+    p: [
+      { id: 'x11', name: 'Прибрежная растительность', u: '%', w: 0.55, t: 'inc', L: 30.0, U: 90.0, min: 0, max: 100, step: 1, v: 68.0, h: 'Эталон ≥ 90%; крит. ≤ 30%' },
+      { id: 'x12', name: 'Сохранность естественной поймы', u: '%', w: 0.45, t: 'inc', L: 25.0, U: 90.0, min: 0, max: 100, step: 1, v: 58.0, h: 'Эталон ≥ 90%; крит. ≤ 25%' }
+    ]
+  }
+];
+
+function norm(it, x) {
+  if (it.t === 'inc') {
+    if (x <= it.L) return 1;
+    if (x >= it.U) return 5;
+    return 1 + 4 * (x - it.L) / (it.U - it.L);
+  }
+  if (it.t === 'dec') {
+    if (x <= it.L) return 5;
+    if (x >= it.U) return 1;
+    return 1 + 4 * (it.U - x) / (it.U - it.L);
+  }
+  if (x <= it.L || x >= it.U) return 1;
+  if (x >= it.a && x <= it.b) return 5;
+  if (x < it.a) return 1 + 4 * (x - it.L) / (it.a - it.L);
+  return 1 + 4 * (it.U - x) / (it.U - it.b);
+}
+
+function getTone(v) {
+  if (v >= 4.50) return { label: 'I класс • Отличное', fg: '#15803d', bg: '#dcfce7' };
+  if (v >= 3.50) return { label: 'II класс • Хорошее', fg: '#0d9488', bg: '#ccfbf1' };
+  if (v >= 2.50) return { label: 'III класс • Удовлетв.', fg: '#c2410c', bg: '#ffedd5' };
+  if (v >= 1.50) return { label: 'IV класс • Плохое', fg: '#b91c1c', bg: '#fee2e2' };
+  return { label: 'V класс • Критическое', fg: '#7f1d1d', bg: '#fecaca' };
+}
+
+function build() {
+  document.getElementById('blocks').innerHTML = BLOCKS.map(b => `
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">${b.title}</div>
+          <div class="card-sub">Вес в интегральном индексе: ${(b.w * 100).toFixed(0)}%</div>
+        </div>
+        <div class="block-pill" id="b_${b.id}">3.32</div>
+      </div>
+      ${b.p.map(it => `
+        <div class="row">
+          <div>
+            <span class="pname">${it.name}</span>
+            <span class="phint">${it.h} (${it.u})</span>
+          </div>
+          <div class="ctrl">
+            <input type="range" id="r_${it.id}" min="${it.min}" max="${it.max}" step="${it.step}" value="${it.v}" oninput="changeVal('${it.id}', this.value)">
+            <input type="number" id="n_${it.id}" min="${it.min}" max="${it.max}" step="${it.step}" value="${it.v}" oninput="changeVal('${it.id}', this.value)">
+          </div>
+          <div class="pscore" id="s_${it.id}">5.00</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+  recalc();
+}
+
+function changeVal(id, raw) {
+  const n = parseFloat(raw);
+  if (Number.isNaN(n)) return;
+  document.getElementById('r_' + id).value = n;
+  document.getElementById('n_' + id).value = n;
+  BLOCKS.forEach(b => b.p.forEach(it => { if (it.id === id) it.v = n; }));
+  recalc();
+}
+
+function recalc() {
+  const bv = {};
+  BLOCKS.forEach(b => {
+    let sum = 0;
+    b.p.forEach(it => {
+      const s = norm(it, it.v);
+      sum += s * it.w;
+      const el = document.getElementById('s_' + it.id);
+      const tone = getTone(s);
+      el.textContent = s.toFixed(2);
+      el.style.color = tone.fg;
+      el.style.background = tone.bg;
+    });
+    bv[b.id] = sum;
+    const bEl = document.getElementById('b_' + b.id);
+    const bTone = getTone(sum);
+    bEl.textContent = sum.toFixed(2) + ' б.';
+    bEl.style.color = bTone.fg;
+    bEl.style.background = bTone.bg;
+  });
+
+  const iek = 0.40 * bv.B1 + 0.25 * bv.B2 + 0.20 * bv.B3 + 0.15 * bv.B4;
+  const iogr = Math.min(bv.B1, bv.B2, bv.B3);
+
+  const tIek = getTone(iek);
+  const tIogr = getTone(iogr);
+
+  document.getElementById('v-iek').textContent = iek.toFixed(2);
+  document.getElementById('v-iek').style.color = tIek.fg;
+  document.getElementById('t-iek').textContent = tIek.label;
+  document.getElementById('t-iek').style.color = tIek.fg;
+  document.getElementById('t-iek').style.background = tIek.bg;
+  document.getElementById('box-iek').style.borderColor = tIek.fg;
+
+  document.getElementById('v-iogr').textContent = iogr.toFixed(2);
+  document.getElementById('v-iogr').style.color = tIogr.fg;
+  document.getElementById('t-iogr').textContent = tIogr.label;
+  document.getElementById('t-iogr').style.color = tIogr.fg;
+  document.getElementById('t-iogr').style.background = tIogr.bg;
+  document.getElementById('box-iogr').style.borderColor = tIogr.fg;
+
+  const notice = document.getElementById('notice');
+  if (iek - iogr >= 0.55) {
+    notice.className = 'notice alert';
+    notice.textContent = `Внимание: ограничивающий индекс (${iogr.toFixed(2)}) ниже интегрального (${iek.toFixed(2)}) — общий балл маскирует критическую проблему в одном из блоков.`;
+  } else {
+    notice.className = 'notice';
+    notice.textContent = 'Сильного расхождения между интегральным и ограничивающим индексами нет.';
+  }
+
+  document.getElementById('bars').innerHTML = BLOCKS.map(b => {
+    const val = bv[b.id];
+    const tone = getTone(val);
+    const pct = Math.max(2, Math.min(100, ((val - 1) / 4) * 100));
+    return `
+      <div class="bar-item">
+        <div class="bar-top"><span>${b.title}</span><span style="color:${tone.fg}">${val.toFixed(2)}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${tone.fg}"></div></div>
+      </div>
+    `;
+  }).join('');
+
+  const recs = [];
+  if (bv.B2 < 2.5) recs.push('Усилить доочистку сточных вод по азоту и фосфору, обустроить локальную очистку ливневого стока.');
+  if (bv.B1 < 3.0) recs.push('Контролировать биогенные элементы (NH₄⁺, NO₂⁻, PO₄³⁻) и растворённый кислород в межень.');
+  if (bv.B3 < 3.0) recs.push('Регулировать шлюзы мелиоративных каналов в засуху для поддержания экологического стока.');
+  if (bv.B4 < 3.2) recs.push('Восстановить прибрежные защитные полосы и исключить распашку у уреза воды.');
+  if (!recs.length) recs.push('Сохранять текущий режим водопользования и вести сезонный контроль.');
+  document.getElementById('recs').innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+}
+
+function setPreset(mode, btn) {
+  document.querySelectorAll('.actions .btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const set = {
+    uza: { name: 'Река Уза (Гомельская область)', vals: [7.3, 5.6, 5.8, 0.665, 0.090, 0.116, 52.8, 64, 62, 75, 68, 58] },
+    clean: { name: 'Фоновый водоток (Эталон)', vals: [7.1, 8.2, 1.9, 0.12, 0.015, 0.02, 3.0, 15, 92, 95, 93, 91] },
+    mask: { name: 'Пример маскировки: чистые берега + стоки', vals: [7.4, 3.4, 8.5, 1.05, 0.16, 0.21, 55.0, 30, 88, 90, 92, 89] }
+  }[mode];
+  document.getElementById('rname').value = set.name;
+  let i = 0;
+  BLOCKS.forEach(b => b.p.forEach(it => {
+    it.v = set.vals[i++];
+    document.getElementById('r_' + it.id).value = it.v;
+    document.getElementById('n_' + it.id).value = it.v;
+  }));
+  recalc();
+}
+
+build();
+</script>
+</body>
+</html>
